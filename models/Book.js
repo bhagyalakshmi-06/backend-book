@@ -22,9 +22,17 @@ const bookSchema = new mongoose.Schema(
       type: String,
     },
 
+    // ✅ ISBN (can be auto-generated if not provided)
     isbn: {
       type: String,
       unique: true,
+      required: true,
+    },
+
+    // ✅ IMAGE URL
+    image: {
+      type: String,
+      default: "",
     },
 
     available: {
@@ -43,9 +51,7 @@ const bookSchema = new mongoose.Schema(
       default: null,
     },
   },
-  {
-    timestamps: true, // adds createdAt & updatedAt
-  }
+  { timestamps: true }
 );
 
 module.exports = mongoose.model("Book", bookSchema);

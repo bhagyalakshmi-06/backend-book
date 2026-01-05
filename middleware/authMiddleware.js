@@ -1,7 +1,7 @@
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
 
-// User authentication
+// 🔐 USER AUTH MIDDLEWARE
 const authMiddleware = async (req, res, next) => {
   const authHeader = req.headers.authorization;
 
@@ -13,29 +13,29 @@ const authMiddleware = async (req, res, next) => {
 
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    req.user = await User.findById(decoded.id).select("-password");
 
-    if (!req.user) {
-      return res.status(401).json({ message: "User not found" });
+    // Admin token payload might only have role/email
+    if (decoded.role === "admin") {
+      req.user = { role: "admin", email: decoded.email };
+      return next();
     }
 
+    const user = await User.findById(decoded.id).select("-password");
+    if (!user) return res.status(401).json({ message: "User not found" });
+
+    req.user = user; // full user object
     next();
   } catch (error) {
-    res.status(401).json({ message: "Invalid token" });
-  }
-};
-//admin auth middleware
-const adminAuthMiddleware = async (req, res, next) => {
-  try {
-    await authMiddleware(req, res, async () => {
-      if (req.user.role !== "admin") {
-        return res.status(403).json({ message: "Admins only" });
-      }
-      next();
-    });
-  } catch (error) {
-    res.status(401).json({ message: "Invalid admin token" });
+    return res.status(401).json({ message: "Invalid token" });
   }
 };
 
-module.exports = { authMiddleware,adminAuthMiddleware };
+// 🔐 ADMIN MIDDLEWARE
+const adminMiddleware = (req, res, next) => {
+  if (!req.user || req.user.role !== "admin") {
+    return res.status(403).json({ message: "Admins only" });
+  }
+  next();
+};
+
+module.exports = { authMiddleware, adminMiddleware };

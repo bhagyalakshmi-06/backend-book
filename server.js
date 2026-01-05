@@ -30,6 +30,15 @@ app.use((req, res, next) => {
 
 // Routes
 // ✅ Mount authRoutes at /api so frontend can call /api/login directly
+ console.log({
+  authRoutes,
+  bookRoutes,
+  adminRoutes,
+  userRoutes,
+  rentalRoutes
+});
+
+
 app.use("/api", authRoutes);          // <-- /api/register & /api/login
 app.use("/api/books", bookRoutes);
 app.use("/api/admin", adminRoutes);

@@ -2,28 +2,42 @@ const express = require("express");
 const router = express.Router();
 
 const rentalController = require("../controllers/rentalController");
-const { authMiddleware, adminAuthMiddleware } = require("../middleware/authMiddleware");
+const {
+  authMiddleware,
+  adminMiddleware,
+} = require("../middleware/authMiddleware");
 
-// ================= USER ROUTES =================
-
-// User requests a rental
+// USER
 router.post("/", authMiddleware, rentalController.createRentalRequest);
-
-// User sees their own rentals
 router.get("/my", authMiddleware, rentalController.getMyRentals);
 
-// ================= ADMIN ROUTES =================
+// ADMIN
+router.get(
+  "/",
+  authMiddleware,
+  adminMiddleware,
+  rentalController.getAllRentals
+);
 
-// Admin sees all rental requests
-router.get("/", adminAuthMiddleware, rentalController.getAllRentals);
+router.put(
+  "/:id/approve",
+  authMiddleware,
+  adminMiddleware,
+  rentalController.approveRental
+);
 
-// Admin approves a rental request
-router.put("/:id/approve", adminAuthMiddleware, rentalController.approveRental);
+router.put(
+  "/:id/reject",
+  authMiddleware,
+  adminMiddleware,
+  rentalController.rejectRental
+);
 
-// Admin rejects a rental request
-router.put("/:id/reject", adminAuthMiddleware, rentalController.rejectRental);
+router.put(
+  "/:id/return",
+  authMiddleware,
+  adminMiddleware,
+  rentalController.returnBook
+);
 
-// Admin marks a book as returned
-router.put("/:id/return", adminAuthMiddleware, rentalController.returnBook);
-
-module.exports = {router};
+module.exports = router;

@@ -20,10 +20,18 @@ exports.registerUser = async (req, res) => {
       name,
       email,
       password: hashedPassword,
-      isAdmin: false // default
+      role: "user", // default
     });
 
-    res.status(201).json({ message: "User registered successfully", user: newUser });
+    res.status(201).json({
+      message: "User registered successfully",
+      user: {
+        id: newUser._id,
+        name: newUser.name,
+        email: newUser.email,
+        role: newUser.role,
+      },
+    });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
@@ -51,12 +59,10 @@ exports.login = async (req, res) => {
 
     // --- User login check ---
     const user = await User.findOne({ email });
-    if (!user)
-      return res.status(401).json({ message: "Invalid credentials" });
+    if (!user) return res.status(401).json({ message: "Invalid credentials" });
 
     const isMatch = await bcrypt.compare(password, user.password);
-    if (!isMatch)
-      return res.status(401).json({ message: "Invalid credentials" });
+    if (!isMatch) return res.status(401).json({ message: "Invalid credentials" });
 
     const token = jwt.sign(
       { id: user._id, role: "user", email: user.email },
@@ -74,7 +80,6 @@ exports.login = async (req, res) => {
         email: user.email,
       },
     });
-
   } catch (err) {
     res.status(500).json({ message: err.message });
   }

@@ -1,11 +1,20 @@
 const express = require("express");
 const router = express.Router();
 
-const userController = require("../controllers/userController");
-const { authMiddleware } = require("../middleware/authMiddleware"); // destructured correctly
+const authController = require("../controllers/authController"); // login/register
+const profileController = require("../controllers/userController"); // profile & likes
+const { authMiddleware } = require("../middleware/authMiddleware");
 
-router.get("/profile", authMiddleware, userController.getProfile);
-router.put("/profile", authMiddleware, userController.updateProfile);
-router.put("/change-password", authMiddleware, userController.changePassword);
+// ================= AUTH =================
+router.post("/register", authController.registerUser);
+router.post("/login", authController.login);
 
-module.exports = {router};
+// ================= PROFILE =================
+router.get("/profile", authMiddleware, profileController.getProfile);
+router.put("/profile", authMiddleware, profileController.updateProfile);
+
+// ================= LIKED BOOKS =================
+router.post("/like/:bookId", authMiddleware, profileController.toggleLikeBook);
+router.get("/liked", authMiddleware, profileController.getLikedBooks);
+
+module.exports = router;

@@ -9,4 +9,4 @@ router.post("/register", registerUser);
 // Unified login (admin + user)
 router.post("/login", login);
 
-module.exports = {router};
+module.exports = router;
